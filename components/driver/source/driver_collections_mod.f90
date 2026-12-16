@@ -41,7 +41,9 @@ subroutine init_collections()
   implicit none
 
   allocate( global_mesh_collection,    source=global_mesh_collection_type() )
-  allocate( local_mesh_collection,     source=local_mesh_collection_type() )
+  ! nvfortran 26.11 (classic) workaround: allocate(source=constructor()) segfaults here.
+  ! Default initialisation gives the same empty collection.
+  allocate( local_mesh_collection )
   allocate( mesh_collection,           source=mesh_collection_type() )
   allocate( function_space_collection, source=function_space_collection_type() )
   allocate( halo_routing_collection,   source=halo_routing_collection_type() )
