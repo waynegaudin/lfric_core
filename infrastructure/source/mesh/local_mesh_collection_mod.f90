@@ -32,10 +32,13 @@ module local_mesh_collection_mod
     procedure, public  :: n_meshes
     procedure, public  :: get_mesh_names
 
-    procedure, public  :: get_mesh_by_name
-    procedure, public  :: get_mesh_by_id
-    generic,   public  :: get_local_mesh => get_mesh_by_id, &
-                                            get_mesh_by_name
+    ! Binding names differ from global_mesh_collection_type's get_mesh_by_name/
+    ! get_mesh_by_id: nvfortran 26.11 (classic) confuses identically named
+    ! bindings of the two types (wrong vtable slots, .mod import errors).
+    procedure, public  :: get_local_mesh_by_name => get_mesh_by_name
+    procedure, public  :: get_local_mesh_by_id   => get_mesh_by_id
+    generic,   public  :: get_local_mesh => get_local_mesh_by_id, &
+                                            get_local_mesh_by_name
     procedure, public  :: check_for
 
     procedure, public  :: clear
@@ -328,7 +331,7 @@ contains
     nullify(mesh)
 
     answer = .false.
-    mesh => self%get_mesh_by_name(mesh_name)
+    mesh => self%get_local_mesh_by_name(mesh_name)
     if ( associated(mesh) ) answer = .true.
     nullify(mesh)
 

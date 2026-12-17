@@ -128,7 +128,7 @@ contains
     ! Dummy mesh mod has 9 cells, 3 layers and is uniform in vertical
     call local_mesh%initialise()
     local_mesh_id = local_mesh_collection%add_new_local_mesh( local_mesh )
-    local_mesh_ptr => local_mesh_collection%get_mesh_by_id(local_mesh_id)
+    local_mesh_ptr => local_mesh_collection%get_local_mesh_by_id(local_mesh_id)
 
     mesh = mesh_type(PLANE, local_mesh_ptr)
     mesh_id = mesh_collection%add_new_mesh(mesh)
