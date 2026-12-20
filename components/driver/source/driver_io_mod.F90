@@ -254,7 +254,7 @@ contains
       ! Get the filelist in the io_context and pass it to the populating
       ! procedure which was passed to this routine.
       file_list => io_context%get_filelist()
-      call populate_filelist(file_list, modeldb)
+      call call_populator(file_list, modeldb, populate_filelist)
     end if
 
     ! ===============================
@@ -314,6 +314,28 @@ contains
     nullify(mesh, chi, panel_id, alt_chi_ptr, alt_panel_id_ptr)
 
   end subroutine init_xios_io_context
+
+  !> @brief  Calls the procedure that populates the list of I/O files
+  !> @details Workaround for classic nvfortran (26.11). The populator's list is
+  !>          intent(out), so the caller has to finalise it. If the actual
+  !>          argument is a pointer set from a type-bound function, as in
+  !>          init_xios_io_context, the compiler passes an uninitialised type
+  !>          descriptor to the finalisation, which can crash. Here the list is
+  !>          an ordinary dummy argument and its type is known.
+  !> @param[inout] files_list         List of I/O files
+  !> @param[inout] modeldb            Model state
+  !> @param[in]    populate_filelist  Procedure that populates the list
+  subroutine call_populator( files_list, modeldb, populate_filelist )
+
+    implicit none
+
+    type(linked_list_type), intent(inout) :: files_list
+    class(modeldb_type),    intent(inout) :: modeldb
+    procedure(filelist_populator), pointer, intent(in) :: populate_filelist
+
+    call populate_filelist(files_list, modeldb)
+
+  end subroutine call_populator
 #endif
 
 end module driver_io_mod
