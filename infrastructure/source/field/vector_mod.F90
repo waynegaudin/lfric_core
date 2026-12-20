@@ -169,10 +169,13 @@ module vector_mod
 
   abstract interface
      !> copy a vector of this type
+     !> The target is intent(inout), and implementations free its old contents,
+     !> because nvfortran 26.11 does not finalise polymorphic intent(out)
+     !> arguments (memory leak).
      !> param[in] source, the vector to be copied
      subroutine copy_interface(self, source)
        import :: abstract_vector_type
-       class(abstract_vector_type), intent(out) :: self
+       class(abstract_vector_type), intent(inout) :: self
        class(abstract_vector_type), intent(in)  :: source
      end subroutine copy_interface
   end interface

@@ -421,10 +421,15 @@ contains
 
   subroutine field_vector_type_assign(self, source)
     implicit none
-    class(r_solver_field_vector_type), intent(out) :: self
+    class(r_solver_field_vector_type), intent(inout) :: self
     class(abstract_vector_type), intent(in) :: source
     integer(kind=i_def) :: stat1
     integer(kind=i_def) :: pos, nfctr
+
+    ! Free the old contents here: nvfortran 26.11 does not do it for a
+    ! polymorphic intent(out) argument
+    if (allocated(self%vector)) deallocate(self%vector)
+    self%vector_set = .false.
 
     ! make field_vector
     select type (source)
